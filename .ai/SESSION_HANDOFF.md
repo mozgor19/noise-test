@@ -135,8 +135,11 @@ User rules: never add Claude as co-author in commits/PRs; after each step show a
 - Paper claim (classical better) not supported by corrected results — framing is user's/co-authors' decision.
 - Deferred training items above (LR decay, SeConvUNet slow start, DnCNN instability), F1/Top-1 definitions.
 - COMMITTED 2026-10-14: 5 commits (NO co-author lines), fast-forwarded into `main` (branch audit-fixes deleted). PUSHED by user (origin/main = c92ad61).
-  Temp service scripts (~/.local/share/noise-v5) removed. Linger still ON. ~33 GB archived old outputs remain on disk
-  (480p-Test/_legacy_v2 13G, _legacy_v3 11G, legacy/test/dl_outputs 8.2G) — offer deletion, user decides.
+  Temp service scripts (~/.local/share/noise-v5) removed. Linger still ON.
+- DELETED 2026-10-24 on user request (disk space, WSL vhdx full): 480p-Test/_legacy_v2 13G, 480p-Test/_legacy_v3 11G,
+  legacy/test/dl_outputs 8.2G, Tiny-Imagenet/_legacy_v2 + _legacy_v3 0.34G (folder 72G → 40G). User plans a clean
+  rerun from scratch, possibly with different datasets. Untouched: unreferenced `distorted_images/` (TID2013-like,
+  1.8G) and `noisy_images/` (BSDS-like).
 - AI context files (AGENTS.md, CLAUDE.md, .ai/**/*.md) committed on user request 2026-10-14 (no co-author).
   Still untracked by choice: .ai.zip, scripts/codex-review.sh.
   DL fixes+v5 configs / classical fixes / evaluate+stats+results / legacy archive / detailed README.

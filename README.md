@@ -239,6 +239,7 @@ Klasik tarafta düzeltilenler: MDBUTMF kenar piksellerini hiç işlemiyordu (Tin
 SMF kenarlarda sıfır dolgu kullanıyordu. Değerlendirme notebook'u ve `test/full_eval_v2.py` yerini tek bir
 `evaluate.py`'ye bıraktı: eski F1 maskesi kanal bazlı gürültüyü kaçırıyordu ve iki farklı kaynaktan gelen
 metrikler karıştırılıyordu. Eski dosyalar ve sonuçlar `legacy/` altında; açıklamalar `legacy/README.md`'de.
+v2/v3 DL çıktı görselleri (~33 GB) disk yeri için silindi; bu sürümlerin özet tabloları `legacy/old_results/`'ta duruyor.
 
 ## 9. Bilinen sınırlamalar
 
