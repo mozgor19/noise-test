@@ -145,6 +145,16 @@ User rules: never add Claude as co-author in commits/PRs; after each step show a
   DL fixes+v5 configs / classical fixes / evaluate+stats+results / legacy archive / detailed README.
   AI tooling (.ai/, AGENTS.md, CLAUDE.md, scripts/, .ai.zip) intentionally left untracked.
 
+### Literature review + advisor decision (2026-10-27)
+- User's advisors are Sena Kaçar & Burcu Tunga (HDMR Median Filter, SIViP 2024). ADVISOR DECISION: remove the DL models
+  from the study entirely (code not yet changed; DL results stay in results/ until the user asks to update evaluate/stats/README).
+- Deep literature review: `reports/Tuz biber giderme ve sınıflandırma.md` (+ .pdf, git-ignored), notes in `research_notes/`.
+  Key findings: no prior work compares several non-learning S&P filters by downstream classification (genuine gap);
+  Pei et al. TPAMI closest in framing but S&P details unverified (closed access); Nazaré et al. CIARP 2017 closest with
+  verified numbers (median 3x3, retrained nets); no EMPR-on-S&P paper exists (advisors list it as future work);
+  Tiny-ImageNet-C appears built from the Tiny ImageNet TEST images (checked on 1 class / 50 images) → possible source of
+  true labels for our Tiny test set (do not use its JPEG-saved noisy images as filter inputs).
+
 ### Not yet done (planned steps)
 - None — all 4 planned steps done.
 
