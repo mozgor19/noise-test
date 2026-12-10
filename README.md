@@ -125,7 +125,7 @@ korelasyonu hesaplanır (Pei ve ark. TPAMI 2019, Tablo 4–5 ile karşılaştır
 - Ham veri (git'te yok, `data/raw/` altına):
   - **ImageNet val**: image-net.org (`ILSVRC2012_img_val.tar` + `ILSVRC2012_devkit_t12.tar.gz`), Kaggle
     (`ILSVRC/Data/CLS-LOC/val/` + `LOC_val_solution.csv`) ya da Hugging Face `ILSVRC/imagenet-1k`
-    (`val_images.tar.gz`, wnid dosya adında). Erişim için kayıt gerekir.
+    (`data/validation-*.parquet` + `classes.py`; kullanılan kaynak bu). Erişim için kayıt gerekir.
   - **Caltech-256**: https://data.caltech.edu/records/nyy15-4j048 (`256_ObjectCategories.tar`)
   - **CBSD68**: https://github.com/cszn/FFDNet/tree/master/testsets/CBSD68
   - **DIV2K valid**: `480p-Test/Originals/DIV2K_valid_HR/` (https://data.vision.ee.ethz.ch/cvl/DIV2K/)
@@ -134,7 +134,7 @@ korelasyonu hesaplanır (Pei ve ark. TPAMI 2019, Tablo 4–5 ile karşılaştır
 
 ```
 1. Veri hazırlama (Python)
-   python prepare_data.py imagenet --src data/raw/imagenet/val [--labels <csv|devkit>] --per-class 1   # pilot
+   python prepare_data.py imagenet --src data/raw/imagenet/parquet --per-class 1   # pilot
    python prepare_data.py caltech256
    python prepare_data.py cbsd68
    python prepare_data.py div2k_valid

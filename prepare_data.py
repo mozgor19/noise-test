@@ -8,7 +8,8 @@ Her veri seti için çıktı:
 Veri setleri:
   imagenet    ILSVRC2012 val'den sınıf başına --per-class görsel (seed'li, iç içe: 1 ⊂ 5 ⊂ ...),
               kısa kenar 256 → merkez 224×224 (ResNet-18'in standart değerlendirme girdisi).
-              Etiket kaynağı otomatik: dosya adında wnid (HF), Kaggle LOC_val_solution.csv ya da devkit.
+              Kaynak otomatik tanınır: HF ILSVRC/imagenet-1k val parquet'leri (+ classes.py), dosya adında
+              wnid olan JPEG'ler, Kaggle LOC_val_solution.csv ya da image-net.org devkit.
   caltech256  Pei ve ark. (TPAMI 2019) bölmesi: sınıf başına 60 eğitim (bunun %20'si doğrulama),
               kalanı test; testten sınıf başına --test-per-class görsel 224×224 olarak yazılır.
               Eğitim/doğrulama listesi: data/splits/caltech256.csv (train_caltech.py okur).
@@ -16,7 +17,7 @@ Veri setleri:
   div2k_valid DIV2K valid 100 görsel, 854×480 Lanczos (yalnız piksel metrikleri).
 
 Kullanım:
-  python prepare_data.py imagenet --src <val klasörü> [--labels <csv|devkit>] --per-class 1
+  python prepare_data.py imagenet --src <val klasörü|parquet klasörü> [--labels <csv|devkit|classes.py>] --per-class 1
   python prepare_data.py caltech256 --src data/raw/caltech256/256_ObjectCategories.tar
   python prepare_data.py cbsd68 --src data/raw/cbsd68
   python prepare_data.py div2k_valid
@@ -85,7 +86,32 @@ def imagenet_labels(files, labels):
     return {f"ILSVRC2012_val_{i + 1:08d}": id2wnid[g] for i, g in enumerate(gt)}
 
 
+def unpack_hf_parquet(src, classes_py):
+    """HF ILSVRC/imagenet-1k val parquet'leri → <src>/../val/<ad>_<wnid>.JPEG (bir kez; görsel baytları aynen)."""
+    import pyarrow.parquet as pq
+    wnids = re.findall(r'"(n\d{8})"\s*:', open(classes_py).read())  # IMAGENET2012_CLASSES: etiket sırası
+    if len(wnids) != 1000 or len(set(wnids)) != 1000:
+        raise SystemExit(f"{classes_py}: 1000 farklı wnid bekleniyordu, {len(wnids)} bulundu")
+    dst = os.path.join(os.path.dirname(os.path.abspath(src)), "val")
+    os.makedirs(dst, exist_ok=True)
+    for f in sorted(glob.glob(os.path.join(src, "*.parquet"))):
+        t = pq.read_table(f, columns=["image", "label"]).to_pylist()
+        for r in t:
+            stem, wnid = os.path.splitext(os.path.basename(r["image"]["path"]))[0], wnids[r["label"]]
+            m = re.search(r"_(n\d{8})$", stem)
+            if m and m.group(1) != wnid:                        # ad ve etiket sütunu çelişirse dur
+                raise SystemExit(f"{stem}: dosya adındaki wnid etiketle ({wnid}) uyuşmuyor")
+            out = os.path.join(dst, (stem if m else f"{stem}_{wnid}") + ".JPEG")
+            if not os.path.exists(out):
+                with open(out, "wb") as o:
+                    o.write(r["image"]["bytes"])
+        print(f"  {os.path.basename(f)}: {len(t)} görsel", flush=True)
+    return dst
+
+
 def prep_imagenet(a):
+    if glob.glob(os.path.join(a.src, "*.parquet")):           # Hugging Face ILSVRC/imagenet-1k
+        a.src = unpack_hf_parquet(a.src, a.labels or os.path.join(os.path.dirname(os.path.abspath(a.src)), "classes.py"))
     files = [p for p in glob.glob(os.path.join(a.src, "**", "*"), recursive=True)
              if p.lower().endswith((".jpeg", ".jpg", ".png"))]
     wnid = imagenet_labels(files, a.labels)
